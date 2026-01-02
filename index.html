@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fight Night Bingo</title>
+
+  <style>
+    :root {
+      --bg: #020617;
+      --card-bg: #0f172a;
+      --cell-bg: #f9fafb;
+      --cell-border: #e5e7eb;
+      --cell-free-bg: #facc15;
+      --cell-marked-bg: #2563eb;
+      --cell-marked-text: #ffffff;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, var(--bg) 55%);
+      color: var(--text-main);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 640px;
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 1.25rem;
+      padding: 1.5rem 1.75rem 2rem;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(16px);
+    }
+
+    @media (min-width: 640px) {
+      .app {
+        padding: 2rem 2.25rem 2.25rem;
+      }
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.4rem;
+      margin: 0;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .title-group p {
+      margin: 0.25rem 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .bingo-grid {
+      margin-top: 0.75rem;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .bingo-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      min-height: 74px;
+      text-align: center;
+      font-size: 0.85rem;
+      line-height: 1.25;
+      border-radius: 0.85rem;
+      border: 1px solid var(--cell-border);
+      background: var(--cell-bg);
+      cursor: pointer;
+      transition:
+        transform 120ms ease-out,
+        box-shadow 120ms ease-out,
+        background 120ms ease-out,
+        border-color 120ms ease-out,
+        color 120ms ease-out;
+      overflow: hidden;
+      word-wrap: break-word;
+      hyphens: auto;
+    }
+
+    .bingo-cell span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .bingo-cell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 120ms ease-out;
+      background: radial-gradient(
+        circle at top left,
+        rgba(255, 255, 255, 0.18),
+        transparent 55%
+      );
+    }
+
+    .bingo-cell:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+    }
+
+    .bingo-cell:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .bingo-cell--free {
+      background: var(--cell-free-bg);
+      border-color: rgba(120, 53, 15, 0.3);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.75rem;
+    }
+
+    .bingo-cell--marked {
+      background: var(--cell-marked-bg);
+      color: var(--cell-marked-text);
+      border-color: transparent;
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.6);
+    }
+
+    .bingo-cell--marked::before {
+      opacity: 0.45;
+    }
+
+    .bingo-cell--marked span {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    .footer-row {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .footer-row button {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: transparent;
+      color: var(--text-main);
+      padding: 0.4rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition:
+        background 120ms ease-out,
+        color 120ms ease-out,
+        border-color 120ms ease-out,
+        transform 120ms ease-out;
+    }
+
+    .footer-row button:hover {
+      background: rgba(148, 163, 184, 0.16);
+      transform: translateY(-0.5px);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <div class="title-group">
+        <h1>Fight Night Bingo</h1>
+        <p>Click squares to mark them.</p>
+      </div>
+      <div class="badge">5 × 5 Card</div>
+    </header>
+
+    <section
+      id="bingoGrid"
+      class="bingo-grid"
+      aria-label="Bingo card"
+      role="grid"
+    ></section>
+
+    <div class="footer-row">
+      <span></span>
+      <button type="button" id="resetButton">
+        ⟳ Clear Marks
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const BINGO_VALUES = [
+      "Thien's Irish goodbye",
+      "Nic and Laura don't show up",
+      "Robbarg Decision",
+      "N- Word",
+      "Scott building something",
+      "Chance adducts Sophia",
+      "Adam throws up",
+      "Brad standing entirety of a fight",
+      "Chuck Liddell cam",
+      "Sam brings alcohol",
+      "Boring womens fight",
+      "Larua brings bomb food",
+      "Tea time",
+      "Everyone says 'Goodnight' to chance",
+      "Gay actvities",
+      "Mystery drink/Cocktail",
+      "Scott arrives after 9:30PM",
+      "Someone falls asleep",
+      "Edna isolates",
+      "Edna takes someone spot",
+      "Crisp dap",
+      "Adam + Nic fight",
+      "Soni calls a ring girl a whore",
+      "Board/card game"
+    ];
+
+    const GRID_SIZE = 5;
+    const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
+    const FREE_INDEX = 12; // center of 5×5 (0-based)
+
+    function createCell(text, { isFree = false } = {}) {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "bingo-cell" + (isFree ? " bingo-cell--free" : "");
+      cell.innerHTML = `<span>${text}</span>`;
+
+      cell.addEventListener("click", () => {
+        cell.classList.toggle("bingo-cell--marked");
+      });
+
+      cell.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          cell.click();
+        }
+      });
+
+      return cell;
+    }
+
+    function buildGrid() {
+      const grid = document.getElementById("bingoGrid");
+      grid.innerHTML = "";
+
+      if (BINGO_VALUES.length !== 24) {
+        console.error(
+          `You must provide exactly 24 values. Currently: ${BINGO_VALUES.length}`
+        );
+        const error = document.createElement("div");
+        error.textContent =
+          "Error: you must define exactly 24 items in BINGO_VALUES in the script.";
+        error.style.gridColumn = "1 / -1";
+        grid.appendChild(error);
+        return;
+      }
+
+      // If you want a random layout each refresh, uncomment this:
+      const values = shuffle([...BINGO_VALUES]);
+      // For fixed layout, just use them in order:
+      // const values = [...BINGO_VALUES];
+
+      let valueIndex = 0;
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (i === FREE_INDEX) {
+          grid.appendChild(createCell("FREE", { isFree: true }));
+        } else {
+          const label = values[valueIndex++];
+          grid.appendChild(createCell(label));
+        }
+      }
+    }
+
+    function clearMarks() {
+      document
+        .querySelectorAll(".bingo-cell--marked")
+        .forEach((cell) => cell.classList.remove("bingo-cell--marked"));
+    }
+
+    // Optional shuffle helper if you want random ordering
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      buildGrid();
+      document
+        .getElementById("resetButton")
+        .addEventListener("click", clearMarks);
+    });
+  </script>
+</body>
+</html>
